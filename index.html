@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Metas</title>
+    <style>
+        :root {
+            --primary: #00ff88; /* Verde Neon */
+            --bg-dark: #0a0a0c;
+            --card-bg: #141418;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', Courier, monospace; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Container Principal */
+        .dashboard {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 2px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 850px;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .label { font-size: 0.8rem; color: var(--primary); text-transform: uppercase; }
+
+        h1 {
+            font-size: 2.2rem;
+            letter-spacing: -1px;
+            margin: 20px 0;
+        }
+
+        /* O CRONÔMETRO */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .box {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .box b {
+            display: block;
+            font-size: 3.5rem;
+            color: #fff;
+        }
+
+        .box span {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--primary);
+        }
+
+        /* OPÇÕES DE TROCA (BOTÕES) */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn.active {
+            background: var(--primary);
+            color: black;
+            border-color: var(--primary);
+        }
+
+        /* BARRA DE TEMPO (Duração na tela) */
+        .time-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background: var(--primary);
+            width: 0%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="header">
+        <span class="label">Status: Em andamento</span>
+        <span id="counter-label" class="label">Objetivo 1 de 4</span>
+    </div>
+
+    <h1 id="title">Carregando...</h1>
+
+    <div class="timer-grid">
+        <div class="box"><b id="d">00</b><span>Dias</span></div>
+        <div class="box"><b id="h">00</b><span>Horas</span></div>
+        <div class="box"><b id="m">00</b><span>Minutos</span></div>
+        <div class="box"><b id="s">00</b><span>Segundos</span></div>
+    </div>
+
+    <!-- OPÇÕES DE TROCA MANUAL -->
+    <div class="controls">
+        <button class="btn active" onclick="manualChange(0)">01</button>
+        <button class="btn" onclick="manualChange(1)">02</button>
+        <button class="btn" onclick="manualChange(2)">03</button>
+        <button class="btn" onclick="manualChange(3)">04</button>
+    </div>
+
+    <div id="progress" class="time-bar"></div>
+</div>
+
+<script>
+    const metas = [
+        { t: "Me Formar", d: new Date("2026-12-18T00:00:00") },
+        { t: "Abrir Minha Empresa", d: new Date("2027-01-01T00:00:00") },
+        { t: "Comprar Minha Casa", d: new Date("2027-12-30T00:00:00") },
+        { t: "Comprar Meu Carro", d: new Date("2027-12-30T00:00:00") }
+    ];
+
+    let current = 0;
+    const duration = 15000; // 15 segundos cada tela
+    let remaining = duration;
+
+    function manualChange(index) {
+        current = index;
+        remaining = duration;
+        updateUI();
+    }
+
+    function updateUI() {
+        // Atualiza botões
+        document.querySelectorAll('.btn').forEach((b, i) => {
+            b.classList.toggle('active', i === current);
+        });
+        document.getElementById('counter-label').innerText = `Objetivo ${current + 1} de 4`;
+        document.getElementById('title').innerText = metas[current].t;
+    }
+
+    function run() {
+        const now = new Date();
+        const target = metas[current].d;
+        const diff = target - now;
+
+        if (diff > 0) {
+            document.getElementById('d').innerText = Math.floor(diff / 864e5).toString().padStart(2, '0');
+            document.getElementById('h').innerText = Math.floor((diff % 864e5) / 36e5).toString().padStart(2, '0');
+            document.getElementById('m').innerText = Math.floor((diff % 36e5) / 6e4).toString().padStart(2, '0');
+            document.getElementById('s').innerText = Math.floor((diff % 6e4) / 1000).toString().padStart(2, '0');
+        }
+
+        // Barra de progresso
+        remaining -= 100;
+        document.getElementById('progress').style.width = (100 - (remaining / duration * 100)) + "%";
+
+        if (remaining <= 0) {
+            current = (current + 1) % metas.length;
+            remaining = duration;
+            updateUI();
+        }
+    }
+
+    setInterval(run, 100);
+    updateUI();
+</script>
+
+</body>
+</html>
